@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wise Balance - Split Smart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-a" aria-hidden="true"></div>
+  <div class="bg-orb orb-b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-main">
+      <div>
+        <h1>Wise Balance</h1>
+        <p>Fast expense setup for trips and events (JPY)</p>
+      </div>
+      <div class="top-nav-links">
+        <a class="top-home-btn" href="welcome.html">Go to Home</a>
+        <a class="top-home-btn" href="events.html">Events</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel content single-dashboard">
+      <div id="no-event-message" class="chart-empty hidden">
+        No event selected. Open <a class="inline-link" href="events.html">Events page</a> and choose one.
+      </div>
+      <div id="event-view" class="hidden">
+        <header class="event-header dashboard-head">
+          <div>
+            <h2 id="event-title"></h2>
+            <p id="event-subtitle">Track expenses and live balances in one place.</p>
+          </div>
+          <div class="head-right">
+            <span class="tag" id="dashboard-total">Total Expense: ¥0</span>
+          </div>
+          <div class="collector-block">
+            <label for="viewer-member-select">View as</label>
+            <select id="viewer-member-select">
+              <option value="">All members</option>
+            </select>
+          </div>
+          <div class="collector-block hidden">
+            <label for="collector-select">Collector</label>
+            <select id="collector-select"></select>
+          </div>
+        </header>
+
+        <section class="card hero-card">
+          <div>
+            <h3 id="hero-event-name">Event Overview</h3>
+            <p class="subtext" id="hero-member-count">0 members</p>
+            <p class="hero-total" id="hero-total">¥0</p>
+          </div>
+          <div>
+            <p class="subtext">Members</p>
+            <p class="hero-members" id="hero-members">No members yet</p>
+          </div>
+        </section>
+
+        <section class="grid-two">
+          <article class="card">
+            <details class="collapse-toggle">
+              <summary>Members (optional)</summary>
+              <p class="subtext">Keep this collapsed for a cleaner dashboard. Open only when you need to edit members.</p>
+              <h3>Manage Members</h3>
+              <form id="member-form" class="inline-form">
+                <input id="member-name" type="text" placeholder="Member name" maxlength="30" required />
+                <button type="submit">Add</button>
+              </form>
+              <ul id="member-list" class="list"></ul>
+            </details>
+          </article>
+
+          <article class="card">
+            <details class="collapse-toggle">
+              <summary>Categories (optional)</summary>
+              <p class="subtext">Keep this collapsed for a cleaner dashboard. Open only when you need to edit categories.</p>
+              <div class="section-head">
+                <h3>Manage Categories</h3>
+                <button type="button" id="use-default-categories" class="ghost">Use Defaults</button>
+              </div>
+              <form id="category-form" class="inline-form">
+                <input id="category-name" type="text" placeholder="Category name" maxlength="30" required />
+                <button type="submit">Add</button>
+              </form>
+              <ul id="category-list" class="list"></ul>
+            </details>
+          </article>
+        </section>
+
+        <section class="grid-two mt-16">
+          <article class="card">
+            <h3>Add Expense</h3>
+            <form id="expense-form" class="expense-form">
+              <p class="subtext">Enter the total once, then assign shares to members. Remaining must be 0.</p>
+              <div class="form-grid">
+                <label>
+                  Amount (JPY)
+                  <input id="expense-amount" type="number" min="1" step="1" placeholder="5000" required />
+                </label>
+                <label>
+                  Paid by
+                  <select id="expense-paid-by" required></select>
+                </label>
+              </div>
+
+              <div class="form-grid">
+                <label>
+                  Category
+                  <select id="expense-category"></select>
+                </label>
+                <label>
+                  Note
+                  <input id="expense-note" type="text" maxlength="80" placeholder="Dinner, Taxi, Hotel" />
+                </label>
+              </div>
+
+              <div class="assign-header">
+                <h4>Assign Amount to Members</h4>
+                <button type="button" id="split-equal-btn" class="ghost">Split Equal</button>
+              </div>
+              <div class="expense-stats" id="expense-stats">
+                <span>Amount: <strong id="stat-total">¥0</strong></span>
+                <span>Assigned: <strong id="stat-assigned">¥0</strong></span>
+                <span>Remaining: <strong id="stat-remaining">¥0</strong></span>
+              </div>
+              <div id="assignment-list" class="assign-list"></div>
+
+              <p id="expense-hint" class="hint"></p>
+              <div class="form-actions">
+                <button type="submit" id="expense-submit-btn">Save Expense</button>
+                <button type="button" id="expense-cancel-edit" class="ghost hidden">Cancel Edit</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3>Expenses</h3>
+            <ul id="expense-list" class="list"></ul>
+          </article>
+        </section>
+
+        <section class="card mt-16">
+          <h3>Expense Snapshot</h3>
+          <p class="subtext">Category, payer, and trend analytics for this event.</p>
+          <div class="snapshot-shell" id="expense-snapshot-shell">
+            <div class="snapshot-metrics" id="snapshot-metrics"></div>
+            <div class="snapshot-strip-wrap" id="snapshot-strip-wrap"></div>
+            <div class="snapshot-bars" id="expense-chart-list"></div>
+            <div class="snapshot-legend" id="snapshot-legend"></div>
+            <div class="snapshot-secondary">
+              <article class="snapshot-panel">
+                <h4>Daily Trend (Recent)</h4>
+                <div id="snapshot-trend" class="trend-list"></div>
+              </article>
+              <article class="snapshot-panel">
+                <h4>Insights</h4>
+                <ul id="snapshot-insights" class="insight-list"></ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="card mt-16">
+          <h3>Balances and Dues</h3>
+          <p class="subtext">See who needs to pay and who receives. Installments reduce remaining dues instantly.</p>
+          <div class="table-grid">
+            <div>
+              <h4>Per user breakdown</h4>
+              <div class="table-scroll">
+                <table class="dash-table">
+                  <thead>
+                    <tr>
+                      <th>User</th>
+                      <th>To Pay</th>
+                      <th>To Receive</th>
+                    </tr>
+                  </thead>
+                  <tbody id="balance-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h4>Who pays whom?</h4>
+              <div class="table-scroll">
+                <table class="dash-table">
+                  <thead>
+                    <tr>
+                      <th>From</th>
+                      <th>To</th>
+                      <th>Total</th>
+                      <th>Paid</th>
+                      <th>Remaining</th>
+                      <th>Installment</th>
+                    </tr>
+                  </thead>
+                  <tbody id="owes-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card mt-16">
+          <h3>Transaction History</h3>
+          <p class="subtext">All expenses and installment payments with date/time.</p>
+          <div class="table-scroll">
+            <table class="dash-table history-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>From</th>
+                  <th>To</th>
+                  <th>Category</th>
+                  <th>Note</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody id="transaction-history-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
